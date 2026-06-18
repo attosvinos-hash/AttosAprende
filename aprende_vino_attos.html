@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Aprendé de Vino · ATTOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --burgundy:#631636; --burgundy-deep:#4a0f28;
+    --cream:#F4EDE3; --cream-soft:#fbf7f1;
+    --gold:#B89B5E; --ink:#2E2E2E; --line:rgba(99,22,54,.13);
+    --green:#3f7a52; --green-bg:#eef4ef; --warn:#9a3b3b; --warn-bg:#f7eceb;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--cream);color:var(--ink);
+    line-height:1.58;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+  .wrap{max-width:600px;margin:0 auto;padding:0 18px 40px}
+
+  /* HERO */
+  .hero{text-align:center;padding:40px 20px 26px;background:var(--burgundy);color:var(--cream);
+    background-image:radial-gradient(circle at 50% -20%,rgba(184,155,94,.24),transparent 60%)}
+  .hero .brand{font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:0 0 12px}
+  .hero h1{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:42px;line-height:1.02;margin:0}
+  .hero .tag{font-size:14px;color:#e7d8cf;margin:12px auto 0;max-width:400px}
+
+  /* TABS */
+  .tabs{position:sticky;top:0;z-index:20;background:rgba(244,237,227,.95);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);display:flex;gap:6px;padding:10px 14px;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;appearance:none;border:1px solid var(--line);background:var(--cream-soft);font:inherit;
+    font-weight:600;font-size:13px;color:var(--burgundy);padding:8px 15px;border-radius:999px;cursor:pointer;transition:.15s;white-space:nowrap}
+  .tab.active{background:var(--burgundy);color:#fff;border-color:var(--burgundy)}
+
+  .view{display:none;animation:fade .3s ease}
+  .view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .eyebrow{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:26px 0 5px}
+  h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:31px;color:var(--burgundy);margin:0 0 6px;line-height:1.08}
+  .lead{font-size:14.5px;color:#5d5048;margin:0 0 18px}
+
+  /* CARRUSEL PRINCIPIOS */
+  .rail{display:flex;gap:13px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:4px 18px 8px;scrollbar-width:none}
+  .rail::-webkit-scrollbar{display:none}
+  .pcard{scroll-snap-align:center;flex:0 0 80%;max-width:340px;background:var(--burgundy);color:var(--cream);
+    border-radius:18px;padding:24px 22px;min-height:230px;display:flex;flex-direction:column;
+    background-image:radial-gradient(circle at 100% 0,rgba(184,155,94,.2),transparent 55%)}
+  .pcard .pn{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:600;color:var(--gold);line-height:1;margin-bottom:8px}
+  .pcard h3{font-size:19px;font-weight:600;margin:0 0 9px;color:#fff}
+  .pcard p{font-size:13.5px;color:#e7d8cf;margin:0;line-height:1.55}
+  .dots{display:flex;justify-content:center;gap:6px;margin-top:6px}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--line)}
+  .dot.on{background:var(--burgundy)}
+
+  /* CÓMO SERVIR */
+  .temps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 14px}
+  .temps div{background:var(--cream-soft);border:1px solid var(--line);border-radius:11px;padding:11px 13px;font-size:13px}
+  .temps b{display:block;color:var(--burgundy);font-size:14px;margin-bottom:1px}
+  .tip{background:var(--cream-soft);border-left:3px solid var(--gold);border-radius:0 12px 12px 0;padding:14px 16px;margin-bottom:10px}
+  .tip h3{font-size:15px;font-weight:600;color:var(--burgundy);margin:0 0 4px}
+  .tip p{margin:0;font-size:13.5px;color:#5d5048}
+
+  /* TOGGLE COMIDA/VINO */
+  .seg{display:flex;background:var(--cream-soft);border:1px solid var(--line);border-radius:12px;padding:4px;margin:6px 0 14px}
+  .seg button{flex:1;appearance:none;border:none;background:none;font:inherit;font-weight:600;font-size:14px;
+    color:#8a7a73;padding:10px;border-radius:9px;cursor:pointer;transition:.15s}
+  .seg button.active{background:var(--burgundy);color:#fff}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .gcard{border:1px solid var(--line);background:var(--cream-soft);border-radius:14px;padding:15px 13px;cursor:pointer;
+    display:flex;align-items:center;gap:11px;text-align:left;font:inherit;color:var(--ink);transition:.15s}
+  .gcard:active{transform:scale(.97)}
+  .gcard:hover{border-color:var(--burgundy);background:#fff}
+  .gcard .ic{font-size:23px;flex:0 0 auto}
+  .gcard .nm{font-weight:600;font-size:14px}
+  .gcard .nm small{display:block;font-weight:400;font-size:11px;color:#8a7a73;margin-top:1px}
+  .seclabel{grid-column:1/-1;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:12px 2px 0}
+  .seclabel:first-child{margin-top:2px}
+
+  /* DETALLE (overlay) */
+  .overlay{position:fixed;inset:0;background:var(--cream);z-index:40;overflow-y:auto;display:none;
+    padding:0 18px calc(40px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}
+  .overlay.on{display:block;animation:slideup .28s ease}
+  @keyframes slideup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .ov-inner{max-width:600px;margin:0 auto}
+  .back{appearance:none;border:none;background:none;font:inherit;cursor:pointer;color:var(--burgundy);
+    font-weight:600;font-size:14px;padding:18px 0 12px;display:inline-flex;gap:6px}
+  .back:active{opacity:.6}
+  .ohead{display:flex;align-items:center;gap:14px;margin-bottom:2px}
+  .ohead .big{font-size:34px}
+  .ohead h2{font-size:28px;margin:0;line-height:1.05}
+  .owhen{font-size:12px;color:#8a7a73;margin-top:2px}
+  .block{background:var(--cream-soft);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+  .bl{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:0 0 9px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{background:var(--burgundy);color:#fff;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:500}
+  .why{font-size:14px;color:#5d5048;margin:11px 0 0}
+  .temp{display:inline-flex;align-items:center;gap:7px;margin-top:0;background:#fff;border:1px solid var(--gold);
+    color:var(--burgundy);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600}
+  .temp .t{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .with{font-size:13px;color:var(--burgundy);margin:12px 0 0}
+  .with b{font-weight:600}
+
+  /* QUIZ */
+  .quizwrap{margin-top:8px}
+  .qprog{font-size:12px;color:#8a7a73;font-weight:600;letter-spacing:.04em;margin-bottom:10px}
+  .qbar{height:5px;background:var(--cream-soft);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:18px}
+  .qbar i{display:block;height:100%;background:var(--gold);transition:width .35s ease}
+  .qq{font-family:'Cormorant Garamond',serif;font-size:25px;font-weight:600;color:var(--burgundy);line-height:1.15;margin:0 0 16px}
+  .qopts{display:flex;flex-direction:column;gap:9px}
+  .qopt{appearance:none;text-align:left;font:inherit;font-size:14.5px;font-weight:500;cursor:pointer;
+    background:var(--cream-soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px;transition:.15s;color:var(--ink)}
+  .qopt:hover{border-color:var(--burgundy)}
+  .qopt.ok{background:var(--green-bg);border-color:var(--green);color:var(--green);font-weight:600}
+  .qopt.no{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+  .qopt:disabled{cursor:default}
+  .feed{margin-top:14px;border-radius:12px;padding:14px 16px;font-size:13.5px;display:none}
+  .feed.show{display:block;animation:fade .25s ease}
+  .feed.right{background:var(--green-bg);border:1px solid rgba(63,122,82,.3);color:#2f5c3e}
+  .feed.wrong{background:var(--warn-bg);border:1px solid rgba(154,59,59,.25);color:#7a2f2f}
+  .feed b{display:block;margin-bottom:3px}
+  .qnext{appearance:none;width:100%;margin-top:16px;cursor:pointer;background:var(--burgundy);color:#fff;border:none;
+    border-radius:12px;padding:15px;font:inherit;font-weight:600;font-size:15px;transition:.15s;display:none}
+  .qnext.show{display:block}
+  .qnext:active{transform:scale(.98);background:var(--burgundy-deep)}
+  .result{text-align:center;padding:20px 0}
+  .result .score{font-family:'Cormorant Garamond',serif;font-size:60px;font-weight:600;color:var(--burgundy);line-height:1}
+  .result .smax{font-size:18px;color:#8a7a73}
+  .result h2{margin:8px 0 6px}
+  .result p{font-size:14.5px;color:#5d5048;margin:0 auto 18px;max-width:380px}
+  .retry{appearance:none;cursor:pointer;background:var(--cream-soft);border:1px solid var(--burgundy);color:var(--burgundy);
+    border-radius:11px;padding:12px 22px;font:inherit;font-weight:600;font-size:14px}
+
+  .cta{background:var(--burgundy);color:var(--cream);text-align:center;border-radius:16px;padding:26px 22px;margin-top:24px;
+    background-image:radial-gradient(circle at 50% 120%,rgba(184,155,94,.2),transparent 60%)}
+  .cta h3{font-family:'Cormorant Garamond',serif;font-size:24px;margin:0 0 6px;color:#fff}
+  .cta p{font-size:13.5px;color:#e7d8cf;margin:0 auto;max-width:340px}
+  .cta .mark{font-size:10.5px;letter-spacing:.36em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-top:16px}
+</style>
+</head>
+<body>
+
+  <div class="hero">
+    <p class="brand">ATTOS</p>
+    <h1>Aprendé de Vino</h1>
+    <p class="tag">Entendé la lógica, explorá las combinaciones y ponete a prueba. Sin vueltas, sin tecnicismos.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-v="basico" onclick="setTab('basico')">Lo básico</button>
+    <button class="tab" data-v="comida" onclick="setTab('comida')">Por comida</button>
+    <button class="tab" data-v="vino" onclick="setTab('vino')">Por vino</button>
+    <button class="tab" data-v="servir" onclick="setTab('servir')">Cómo servir</button>
+    <button class="tab" data-v="quiz" onclick="setTab('quiz')">Ponete a prueba</button>
+  </div>
+
+  <div class="wrap">
+
+    <!-- BÁSICO -->
+    <div class="view on" id="v-basico">
+      <p class="eyebrow">Lo básico</p>
+      <h2>Cinco ideas y ya estás</h2>
+      <p class="lead">El maridaje no es un examen y no existe el vino "correcto". La idea es que el vino y la comida se potencien. Deslizá las tarjetas →</p>
+      <div class="rail" id="rail"></div>
+      <div class="dots" id="dots"></div>
+    </div>
+
+    <!-- COMIDA -->
+    <div class="view" id="v-comida">
+      <p class="eyebrow">Por comida</p>
+      <h2>¿Qué tomar con…?</h2>
+      <p class="lead">Tocá una comida y descubrí qué vino le va y por qué.</p>
+      <div class="grid" id="foodGrid"></div>
+    </div>
+
+    <!-- VINO -->
+    <div class="view" id="v-vino">
+      <p class="eyebrow">Por vino</p>
+      <h2>Conocé los tipos</h2>
+      <p class="lead">Tocá un vino y mirá su carácter, con qué va y a qué temperatura tomarlo.</p>
+      <div class="grid" id="wineGrid"></div>
+    </div>
+
+    <!-- SERVIR -->
+    <div class="view" id="v-servir">
+      <p class="eyebrow">Cómo servir</p>
+      <h2>Para no errarle</h2>
+      <p class="lead">Detalles chicos que hacen una diferencia enorme.</p>
+      <h3 style="font-size:15px;color:var(--burgundy);margin:0 0 4px">Temperaturas, de un vistazo</h3>
+      <div class="temps">
+        <div><b>6–8 °C</b>Espumantes (casi helados)</div>
+        <div><b>8–10 °C</b>Blancos frescos y rosados</div>
+        <div><b>10–12 °C</b>Blancos con cuerpo</div>
+        <div><b>14–16 °C</b>Tintos livianos</div>
+        <div><b>16–18 °C</b>Tintos con cuerpo</div>
+        <div><b>Tip</b>El tinto, fresco; nunca caliente</div>
+      </div>
+      <div class="tip"><h3>¿Cuánto vino calculo?</h3><p>Media botella por persona en una comida es buena referencia. Una botella rinde unas seis copas.</p></div>
+      <div class="tip"><h3>El orden, si hay varios</h3><p>Blanco antes que tinto, joven antes que añejo, seco antes que dulce. Así ninguno tapa al siguiente.</p></div>
+      <div class="tip"><h3>Dejalo respirar</h3><p>A los tintos con cuerpo les hace bien estar abiertos un rato antes, o pasarlos a una jarra. Diez minutos ya se notan.</p></div>
+      <div class="tip"><h3>Tomar bien no es gastar mucho</h3><p>Lo importante es que el vino vaya con lo que comés y esté bien servido. Eso se nota más que la etiqueta.</p></div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="view" id="v-quiz">
+      <p class="eyebrow">Ponete a prueba</p>
+      <h2>¿Cuánto aprendiste?</h2>
+      <p class="lead">Seis preguntas rápidas. Cada respuesta te explica el porqué.</p>
+      <div class="quizwrap" id="quizwrap"></div>
+    </div>
+
+  </div>
+
+  <!-- OVERLAY DETALLE -->
+  <div class="overlay" id="overlay">
+    <div class="ov-inner">
+      <button class="back" onclick="closeOverlay()">‹ Volver</button>
+      <div class="ohead"><span class="big" id="o-ic"></span><div><h2 id="o-name" style="font-family:'Cormorant Garamond',serif;font-weight:600;color:var(--burgundy)"></h2><div class="owhen" id="o-when"></div></div></div>
+      <div class="block" id="o-b1"><p class="bl" id="o-l1"></p><div id="o-c1"></div><p class="why" id="o-why" style="display:none"></p></div>
+      <div class="block" id="o-b2" style="display:none"><p class="why" id="o-why2" style="margin-top:0"></p><p class="with" id="o-with"></p></div>
+    </div>
+  </div>
+
+<script>
+/* ============ DATOS ============ */
+const PRIN=[
+ {n:"1",t:"El peso manda",d:"Comida contundente pide vino con cuerpo; comida liviana, vino liviano. Un asado con un blanco finito se desbalancea, y un pescado delicado con un tinto pesado queda tapado. Igualá la intensidad de los dos."},
+ {n:"2",t:"Intensidad, no color",d:"La vieja regla \"carne tinto, pescado blanco\" sirve de arranque pero no es ley. Un salmón aguanta un tinto suave, y un pollo a la crema pide un blanco con cuerpo. Importa cuán fuerte es el sabor del plato."},
+ {n:"3",t:"El dulce, con el dulce",d:"Para el postre, el vino tiene que ser tan dulce como lo que comés, o más. Si es más seco que la torta, al lado se vuelve amargo. Por eso al postre van los espumantes dulces."},
+ {n:"4",t:"Lo fresco limpia",d:"Comida grasa o frita más algo fresco y ácido (un espumante seco, un blanco cítrico) equilibra: el vino limpia el paladar y seguís disfrutando. Por eso el espumante va con casi todo."},
+ {n:"5",t:"La temperatura cambia todo",d:"Un mismo vino puede estar buenísimo o decepcionar según cómo lo sirvas. Un tinto caliente sabe a alcohol; un blanco tibio pierde la frescura. Mirá la pestaña Cómo servir."}
+];
+
+const FOODS=[
+ {ic:"🥩",nm:"Asado / parrilla",sub:"Carnes rojas, achuras",chips:["Malbec","Cabernet Sauvignon","Bonarda","Syrah"],why:"Tinto con cuerpo: aguanta la grasa y el ahumado de la parrilla. Para el asado de siempre va un Malbec. Si hay achuras o cortes fuertes, subí a un Cabernet o un Syrah."},
+ {ic:"🫒",nm:"Picada / tabla",sub:"Fiambres, quesos",chips:["Bonarda","Malbec joven","Extra Brut","Rosé"],why:"Acá manda la versatilidad: algo frutado y fácil que vaya con todo. Un tinto joven nunca falla, pero un Extra Brut o un Rosé refrescan más, sobre todo en verano."},
+ {ic:"🍝",nm:"Pastas",sub:"Salsa roja o crema",chips:["Malbec","Bonarda","Chardonnay (si es crema)"],why:"Con salsa roja va un tinto que corte la acidez del tomate. Si es a la crema, andá a un blanco con cuerpo. Regla: salsa intensa, tinto; salsa suave, blanco."},
+ {ic:"🍕",nm:"Pizza / informal",sub:"Pizza, empanadas",chips:["Bonarda","Malbec joven","Espumante Rosé"],why:"Comida para compartir, vino para compartir: frutado y fácil. La Bonarda es la reina de la pizza. Si la juntada es más arriba, un espumante Rosé la convierte en plan."},
+ {ic:"🐟",nm:"Pescados / mariscos",sub:"Pescado, mariscos",chips:["Sauvignon Blanc","Chardonnay","Extra Brut","Brut Nature"],why:"Blanco fresco con acidez o espumante seco. Nada de tintos pesados, que tapan el pescado. Pescado simple, Sauvignon Blanc; más graso o con salsa, Chardonnay."},
+ {ic:"🍣",nm:"Sushi",sub:"Rolls, sashimi",chips:["Brut Nature","Extra Brut","Sauvignon Blanc","Rosé"],why:"El espumante seco es la mejor jugada: corta la grasa del salmón y limpia el paladar entre bocados. El Brut Nature, el más seco, es el ideal."},
+ {ic:"🍗",nm:"Pollo / cerdo",sub:"Carnes blancas",chips:["Pinot Noir","Chardonnay","Malbec liviano","Torrontés"],why:"La categoría más flexible. Un Pinot Noir es el tinto suave perfecto para carnes blancas. Con blanco, un Chardonnay con cuerpo. Casi todo de media intensidad cae bien."},
+ {ic:"🥗",nm:"Ensaladas / entradas",sub:"Liviano, verano",chips:["Sauvignon Blanc","Torrontés","Rosé"],why:"Comida liviana, vino liviano. Blancos frescos y rosados son los reyes del mediodía. El Torrontés suma aroma si hay fruta o algo agridulce."},
+ {ic:"🌶️",nm:"Picante / asiático",sub:"Especiado, thai",chips:["Torrontés","Rosé","Extra Brut"],why:"Con picante hay que bajar el alcohol y sumar aroma y un toque dulce, porque un tinto fuerte agranda el picor. El Torrontés es el comodín argentino para esto."},
+ {ic:"🧀",nm:"Tabla de quesos",sub:"Duros, azules, frescos",chips:["Malbec / Cabernet (duros)","Demi-Sec (azules)","Espumante (frescos)"],why:"Va por tipo de queso. Los duros piden tinto con cuerpo. Los azules, un Demi-Sec que equilibre el salado. Los frescos, un blanco o espumante seco."},
+ {ic:"🍰",nm:"Postres / dulce",sub:"Tortas, chocolate",chips:["Espumante Demi-Sec","Espumante Dulce","Moscato"],why:"Acordate de la regla del dulce: el vino tan dulce como el postre, o más. Un Demi-Sec va con casi todas las tortas; el dulce o el Moscato, para postres muy dulces."},
+ {ic:"🍸",nm:"Previa / aperitivo",sub:"Antes de comer",chips:["Gin","Vermut","Extra Brut","Aperol"],why:"Esto no es vino de mesa, es lo que abre la noche. Un gin para el gin tonic es el clásico. Un Extra Brut para el brindis levanta cualquier reunión."},
+ {ic:"🥃",nm:"Sobremesa",sub:"Después de comer",chips:["Whisky"],why:"El cierre. Un buen whisky para la sobremesa, solo o con un hielo, sin apuro. El broche para una comida larga."}
+];
+
+const WINES=[
+ {cat:"Tintos",ic:"🍷",nm:"Malbec",temp:"16–18 °C",desc:"El rey argentino y la apuesta segura para cualquier carne roja. Frutado, redondo, fácil de querer.",with:"asado, carnes rojas, pastas con salsa, quesos duros"},
+ {cat:"Tintos",ic:"🍷",nm:"Cabernet Sauvignon",temp:"17–18 °C",desc:"Más estructurado y firme que el Malbec. Para las carnes intensas y los platos de invierno.",with:"cortes fuertes, cordero, guisos, estofados"},
+ {cat:"Tintos",ic:"🍷",nm:"Bonarda",temp:"14–16 °C",desc:"El tinto joven, frutado y fácil de la comida de todos los días. No busca lucirse, busca acompañar. Y de buen precio.",with:"pizza, empanadas, picada, pastas"},
+ {cat:"Tintos",ic:"🍷",nm:"Pinot Noir",temp:"14–16 °C",desc:"El tinto delicado: liviano, elegante, poco áspero. Va con cosas que normalmente pedirían blanco.",with:"pollo, cerdo, salmón, fiambres"},
+ {cat:"Tintos",ic:"🍷",nm:"Syrah",temp:"16–18 °C",desc:"Intenso y con un toque especiado. Brilla con carnes ahumadas y embutidos. La opción con personalidad.",with:"carnes ahumadas, achuras, embutidos, cordero"},
+ {cat:"Blancos",ic:"🥂",nm:"Sauvignon Blanc",temp:"8–10 °C",desc:"El blanco refrescante por excelencia: cítrico, ácido, liviano. Cuando alguien quiere algo blanco y fresco, es esto.",with:"pescados, mariscos, ensaladas, entradas"},
+ {cat:"Blancos",ic:"🥂",nm:"Chardonnay",temp:"10–12 °C",desc:"El blanco con más cuerpo y volumen, a veces con paso por madera. Aguanta platos sustanciosos.",with:"pollo a la crema, pescados grasos, pastas blancas, cerdo"},
+ {cat:"Blancos",ic:"🥂",nm:"Torrontés",temp:"8–10 °C",desc:"El blanco más aromático y bien argentino. Su perfume lo hace el comodín para comida picante o asiática.",with:"comida picante, asiático, entradas, aperitivo"},
+ {cat:"Rosado",ic:"🌹",nm:"Rosé",temp:"8–10 °C",desc:"El más versátil para el calor: la frescura de un blanco con más carácter. Va con casi todo lo liviano.",with:"picada, comida liviana, pescados, almuerzos de verano"},
+ {cat:"Espumantes",ic:"🍾",nm:"Extra Brut",temp:"6–8 °C",desc:"El espumante seco y equilibrado, el más versátil. Sirve para el brindis y para acompañar toda la comida.",with:"brindis, picada, sushi, fritos"},
+ {cat:"Espumantes",ic:"🍾",nm:"Brut Nature",temp:"6–8 °C",desc:"El espumante sin azúcar agregada: el más seco y fino. Para los platos delicados de mar.",with:"sushi, mariscos, ostras, pescados"},
+ {cat:"Espumantes",ic:"🍾",nm:"Espumante Rosé",temp:"6–8 °C",desc:"La burbuja con color: visual, festivo y versátil. Perfecto para la previa y los festejos.",with:"previa, picada, festejos, juntadas"},
+ {cat:"Espumantes",ic:"🍾",nm:"Demi-Sec / Dulce",temp:"6–8 °C",desc:"El espumante dulce, para el final. Va con tortas, postres y quesos azules.",with:"postres, tortas, quesos azules, festejos"},
+ {cat:"Previa y cierre",ic:"🍸",nm:"Gin",temp:"Con mucho hielo",desc:"El destilado que abre la noche. Un gin para el gin tonic es lo primero de una previa.",with:"gin tonic, aperitivo, antes de comer"},
+ {cat:"Previa y cierre",ic:"🍹",nm:"Vermut",temp:"Con hielo",desc:"El aperitivo clásico y relajado, con hielo y una rodaja. La previa más tranquila. Volvió a estar de moda.",with:"previa, picada, aperitivo"},
+ {cat:"Previa y cierre",ic:"🥃",nm:"Whisky",temp:"Solo o con un hielo",desc:"El cierre de la noche. Un buen whisky para la sobremesa se toma sin apuro.",with:"sobremesa, bajativo, después de comer"}
+];
+
+const QUIZ=[
+ {q:"¿Qué le va mejor a un asado?",opts:[
+   {t:"Sauvignon Blanc",ok:false},{t:"Malbec",ok:true},{t:"Espumante Demi-Sec",ok:false}],
+  why:"Un Malbec con cuerpo es lo que aguanta la grasa y el ahumado de la carne. El peso del plato pide un tinto de peso."},
+ {q:"Para sushi, lo ideal es…",opts:[
+   {t:"Un Brut Nature",ok:true},{t:"Un Cabernet Sauvignon",ok:false},{t:"Un vino dulce",ok:false}],
+  why:"El espumante seco corta la grasa del salmón y limpia el paladar entre bocados. Un tinto fuerte taparía el pescado."},
+ {q:"Un vino para el postre tiene que ser…",opts:[
+   {t:"Más seco que el postre",ok:false},{t:"Tan dulce como el postre, o más",ok:true},{t:"Da igual",ok:false}],
+  why:"Si el vino es más seco que lo que comés, al lado del dulce se vuelve amargo. Por eso van los espumantes dulces."},
+ {q:"¿A qué temperatura va un espumante?",opts:[
+   {t:"16–18 °C",ok:false},{t:"6–8 °C, casi helado",ok:true},{t:"Temperatura ambiente",ok:false}],
+  why:"Los espumantes se sirven bien fríos, casi helados. El frío realza la burbuja y la frescura."},
+ {q:"Con comida picante o asiática conviene…",opts:[
+   {t:"Un tinto bien fuerte",ok:false},{t:"Un Torrontés",ok:true},{t:"Un Cabernet",ok:false}],
+  why:"Un tinto fuerte agranda el picor. El Torrontés, aromático y con leve dulzor, lo calma. Es el comodín argentino."},
+ {q:"La regla más importante al maridar es…",opts:[
+   {t:"Igualar el peso e intensidad",ok:true},{t:"El color manda siempre",ok:false},{t:"Cuanto más caro, mejor",ok:false}],
+  why:"Que el vino y la comida tengan intensidad parecida es la base de todo. El color y el precio son secundarios."}
+];
+
+/* ============ TABS ============ */
+function setTab(v){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.v===v));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  document.getElementById('v-'+v).classList.add('on');
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
+/* ============ PRINCIPIOS ============ */
+const rail=document.getElementById('rail'),dots=document.getElementById('dots');
+PRIN.forEach((p,i)=>{
+  const c=document.createElement('div');c.className='pcard';
+  c.innerHTML=`<div class="pn">${p.n}</div><h3>${p.t}</h3><p>${p.d}</p>`;rail.appendChild(c);
+  const d=document.createElement('div');d.className='dot'+(i===0?' on':'');dots.appendChild(d);
+});
+rail.addEventListener('scroll',()=>{
+  const i=Math.round(rail.scrollLeft/(rail.scrollWidth/PRIN.length));
+  dots.querySelectorAll('.dot').forEach((d,j)=>d.classList.toggle('on',j===i));
+});
+
+/* ============ GRIDS ============ */
+const fg=document.getElementById('foodGrid');
+FOODS.forEach((f,i)=>{
+  const b=document.createElement('button');b.className='gcard';b.onclick=()=>openFood(i);
+  b.innerHTML=`<span class="ic">${f.ic}</span><span class="nm">${f.nm}<small>${f.sub}</small></span>`;fg.appendChild(b);
+});
+const wg=document.getElementById('wineGrid');let lc=null;
+WINES.forEach((w,i)=>{
+  if(w.cat!==lc){const s=document.createElement('div');s.className='seclabel';s.textContent=w.cat;wg.appendChild(s);lc=w.cat;}
+  const b=document.createElement('button');b.className='gcard';b.onclick=()=>openWine(i);
+  b.innerHTML=`<span class="ic">${w.ic}</span><span class="nm">${w.nm}</span>`;wg.appendChild(b);
+});
+
+/* ============ OVERLAY ============ */
+const ov=document.getElementById('overlay');
+function openFood(i){
+  const f=FOODS[i];
+  document.getElementById('o-ic').textContent=f.ic;
+  document.getElementById('o-name').textContent=f.nm;
+  document.getElementById('o-when').textContent=f.sub;
+  document.getElementById('o-l1').textContent='Recomendá';
+  document.getElementById('o-c1').innerHTML='<div class="chips">'+f.chips.map(c=>`<span class="chip">${c}</span>`).join('')+'</div>';
+  const why=document.getElementById('o-why');why.textContent=f.why;why.style.display='block';
+  document.getElementById('o-b2').style.display='none';
+  showOverlay();
+}
+function openWine(i){
+  const w=WINES[i];
+  document.getElementById('o-ic').textContent=w.ic;
+  document.getElementById('o-name').textContent=w.nm;
+  document.getElementById('o-when').textContent=w.cat;
+  document.getElementById('o-l1').textContent='Servir a';
+  document.getElementById('o-c1').innerHTML=`<div class="temp"><span class="t">Temp.</span>${w.temp}</div>`;
+  document.getElementById('o-why').style.display='none';
+  document.getElementById('o-b2').style.display='block';
+  document.getElementById('o-why2').textContent=w.desc;
+  document.getElementById('o-with').innerHTML='<b>Va con:</b> '+w.with+'.';
+  showOverlay();
+}
+function showOverlay(){ov.classList.add('on');ov.scrollTop=0;document.body.style.overflow='hidden';}
+function closeOverlay(){ov.classList.remove('on');document.body.style.overflow='';}
+
+/* ============ QUIZ ============ */
+let qi=0,score=0,answered=false;
+const qw=document.getElementById('quizwrap');
+function renderQuiz(){
+  if(qi>=QUIZ.length){renderResult();return;}
+  answered=false;const Q=QUIZ[qi];
+  let h=`<div class="qprog">Pregunta ${qi+1} de ${QUIZ.length}</div>
+   <div class="qbar"><i style="width:${(qi/QUIZ.length)*100}%"></i></div>
+   <p class="qq">${Q.q}</p><div class="qopts">`;
+  Q.opts.forEach((o,i)=>{h+=`<button class="qopt" data-i="${i}" onclick="answer(${i})">${o.t}</button>`;});
+  h+=`</div><div class="feed" id="feed"></div><button class="qnext" id="qnext" onclick="nextQ()">${qi===QUIZ.length-1?'Ver resultado':'Siguiente'}</button>`;
+  qw.innerHTML=h;
+}
+function answer(i){
+  if(answered)return;answered=true;
+  const Q=QUIZ[qi],opts=qw.querySelectorAll('.qopt');
+  opts.forEach((b,j)=>{b.disabled=true;if(Q.opts[j].ok)b.classList.add('ok');});
+  const feed=document.getElementById('feed');
+  if(Q.opts[i].ok){score++;feed.className='feed show right';feed.innerHTML='<b>¡Correcto! 🎉</b>'+Q.why;}
+  else{opts[i].classList.add('no');feed.className='feed show wrong';feed.innerHTML='<b>Casi…</b>'+Q.why;}
+  document.getElementById('qnext').classList.add('show');
+}
+function nextQ(){qi++;renderQuiz();}
+function renderResult(){
+  let msg;
+  if(score===QUIZ.length)msg="¡Impecable! Ya tenés el ojo afinado. Sos de los que eligen sin dudar.";
+  else if(score>=QUIZ.length-2)msg="¡Muy bien! Ya manejás la lógica. Con un par de pruebas más sos un crack.";
+  else if(score>=QUIZ.length/2)msg="Vas por buen camino. Repasá Lo básico y volvé a intentarlo, lo vas a clavar.";
+  else msg="Recién arrancás, y está perfecto. Date una vuelta por Lo básico y probá de nuevo, sin apuro.";
+  qw.innerHTML=`<div class="result">
+    <div class="score">${score}<span class="smax">/${QUIZ.length}</span></div>
+    <h2 style="font-family:'Cormorant Garamond',serif;color:var(--burgundy)">Tu resultado</h2>
+    <p>${msg}</p>
+    <button class="retry" onclick="restartQuiz()">Volver a intentar</button>
+    <div class="cta"><h3>¿Listo para elegir el tuyo?</h3>
+      <p>Contanos qué vas a comer o qué ocasión es, y te recomendamos el vino justo para tu mesa.</p>
+      <div class="mark">ATTOS · Vinos & Espirituosas</div></div>
+  </div>`;
+}
+function restartQuiz(){qi=0;score=0;renderQuiz();}
+renderQuiz();
+</script>
+</body>
+</html>
